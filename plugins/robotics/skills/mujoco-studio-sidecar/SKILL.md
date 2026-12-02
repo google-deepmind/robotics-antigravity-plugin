@@ -167,11 +167,12 @@ launching; if a daemon is already running for the `<workspace_dir>` you need,
 reuse it. Prefer shell commands over workspace-scoped file-read tools when
 checking `$SESSION_FILE` or `runtime_dir` paths outside `<workspace_dir>`.
 
-Start the daemon as a background process (`IsDaemon: true`, passing
-`BypassSandbox: true` when sandboxed so loopback IPC with the sidecar is not
-isolated) using the Python interpreter that has `mujoco.studio` installed,
-passing `<workspace_dir>` explicitly (always using the user-specified directory
-when one is given):
+Start the daemon as a background process (in Antigravity: `IsDaemon: true`,
+passing `BypassSandbox: true` when sandboxed so loopback IPC with the sidecar is
+not isolated; in other agents, use the agent's own way of running a long-lived
+background command with loopback network access) using the Python interpreter
+that has `mujoco.studio` installed, passing `<workspace_dir>` explicitly (always
+using the user-specified directory when one is given):
 
 ```bash
 <python_with_mujoco_studio> <skill_dir>/scripts/studiod.py --workspace_dir=<workspace_dir>
@@ -190,6 +191,14 @@ viewer in one click:
 
 ```markdown
 [MuJoCo Studio](sidecar://robotics/mujoco_studio/)
+```
+
+Outside Antigravity there is no sidecar pane and `sidecar://` links do not
+resolve. Read `http_port` from `/_studio/status` (or from `$SESSION_FILE`) and
+give the user the viewer address instead; it opens in any browser tab:
+
+```markdown
+http://localhost:<http_port>/
 ```
 
 ## 3. Live In-Process Hot-Reload
