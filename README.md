@@ -1,5 +1,10 @@
 # Robotics (`robotics-antigravity-plugin`)
 
+[![Website](https://img.shields.io/badge/website-deepmind.google-0053d6)](https://deepmind.google/models/gemini-robotics/)
+[![Discord](https://img.shields.io/badge/discord-join-5865F2)](https://discord.gg/kScuEFk44z)
+[![Discussions](https://img.shields.io/badge/discussions-GitHub-2ea44f)](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
+[![License](https://img.shields.io/github/license/google-deepmind/robotics-antigravity-plugin)](https://github.com/google-deepmind/robotics-antigravity-plugin/blob/main/LICENSE)
+
 ## Advancing accessible robotics
 
 The Robotics plugin brings frontier spatial reasoning, multimodal perception,
@@ -105,7 +110,8 @@ environment before running.
 
 Built a cool robot or MuJoCo simulation workflow? Post a link to your example
 repository, demo video, or prompt in
-[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions).
+[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
+or join the community on [Discord](https://discord.gg/kScuEFk44z).
 
 ## Repository layout
 

@@ -63,7 +63,8 @@ Simulation (MuJoCo) | Real robot
 You can find more about Gemini Robotics, including demos, at
 [deepmind.google/models/gemini-robotics](https://deepmind.google/models/gemini-robotics/).
 Share your examples and connect with other builders in
-[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions).
+[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
+or on [Discord](https://discord.gg/kScuEFk44z).
 
 ## License
 

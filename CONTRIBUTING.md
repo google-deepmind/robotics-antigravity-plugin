@@ -21,7 +21,8 @@ of the below, please
 
 Built a robot or MuJoCo simulation workflow? Post a link to your example
 repository, demo video, or prompt in
-[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions).
+[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
+or join the community on [Discord](https://discord.gg/kScuEFk44z).
 
 ## Community Guidelines
 
