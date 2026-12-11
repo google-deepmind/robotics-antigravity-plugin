@@ -53,11 +53,13 @@ import io  # pylint: disable=g-import-not-at-top
 import json  # pylint: disable=g-import-not-at-top
 import math  # pylint: disable=g-import-not-at-top
 import os  # pylint: disable=g-import-not-at-top
+import pathlib  # pylint: disable=g-import-not-at-top
 import re  # pylint: disable=g-import-not-at-top
 import shutil  # pylint: disable=g-import-not-at-top
 import subprocess  # pylint: disable=g-import-not-at-top
 import tempfile  # pylint: disable=g-import-not-at-top
 from typing import Any  # pylint: disable=g-import-not-at-top
+import urllib.parse  # pylint: disable=g-import-not-at-top
 import urllib.request  # pylint: disable=g-import-not-at-top
 import xml.etree.ElementTree as ET  # pylint: disable=g-import-not-at-top
 import zipfile  # pylint: disable=g-import-not-at-top
@@ -899,9 +901,151 @@ def render_blender_diagnostic_sheet(
   }
 
 
+_AMBIENTCG_IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+_AMBIENTCG_ALLOWED_HOSTS: frozenset[str] = frozenset({
+    "ambientcg.com",
+    "acg-media.struffelproductions.com",
+    "cdn.struffelproductions.com",
+})
+_AMBIENTCG_ALLOWED_HOST_SUFFIXES: tuple[str, ...] = (".ambientcg.com",)
+_AMBIENTCG_USER_AGENT = "mujoco-asset-builder/1.0"
+_AMBIENTCG_READ_CHUNK_BYTES = 64 * 1024
+_AMBIENTCG_MAX_API_BYTES = 2 * 1024 * 1024
+_AMBIENTCG_MAX_ZIP_BYTES = 50 * 1024 * 1024
+_AMBIENTCG_MAX_MEMBER_BYTES = 25 * 1024 * 1024
+_AMBIENTCG_MAX_TOTAL_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
+_AMBIENTCG_MAX_IMAGE_PIXELS = 67_108_864
+
+
+def _validate_ambientcg_identifier(value: str, *, field_name: str) -> str:
+  """Validates `asset_id` or `resolution` against a strict identifier regex."""
+  if not isinstance(value, str) or not _AMBIENTCG_IDENTIFIER_RE.fullmatch(
+      value
+  ):
+    raise ValueError(
+        f"Invalid AmbientCG {field_name} {value!r}; expected"
+        " ^[A-Za-z0-9_-]+$."
+    )
+  return value
+
+
+def _validate_ambientcg_url(url: str) -> str:
+  """Enforces `https://` scheme and approved AmbientCG/CDN hostnames."""
+  if not isinstance(url, str) or not url.strip():
+    raise ValueError(f"Invalid AmbientCG URL {url!r}.")
+  parsed = urllib.parse.urlsplit(url)
+  scheme = parsed.scheme.lower()
+  host = (parsed.hostname or "").strip().lower()
+  if scheme != "https" or not host:
+    raise ValueError(
+        f"AmbientCG URL must use https:// with a valid hostname, got {url!r}."
+    )
+  if parsed.username is not None or parsed.password is not None:
+    raise ValueError(
+        f"AmbientCG URL must not contain credentials, got {url!r}."
+    )
+  if parsed.port not in (None, 443):
+    raise ValueError(
+        f"AmbientCG URL must use standard HTTPS port 443, got {url!r}."
+    )
+  if host.startswith(".") or ".." in host:
+    raise ValueError(f"Malformed hostname {host!r} in AmbientCG URL {url!r}.")
+  allowed = host in _AMBIENTCG_ALLOWED_HOSTS or any(
+      host.endswith(suffix) and len(host) > len(suffix)
+      for suffix in _AMBIENTCG_ALLOWED_HOST_SUFFIXES
+  )
+  if not allowed:
+    raise ValueError(
+        f"Host {host!r} in AmbientCG URL {url!r} is not in the approved"
+        " AmbientCG hostname allowlist."
+    )
+  return url
+
+
+class _AmbientCGRedirectHandler(urllib.request.HTTPRedirectHandler):
+  """Redirect handler enforcing `https://` and AmbientCG host allowlist."""
+
+  def redirect_request(self, req, fp, code, msg, headers, newurl):
+    resolved_url = urllib.parse.urljoin(req.full_url, newurl)
+    _validate_ambientcg_url(resolved_url)
+    return super().redirect_request(req, fp, code, msg, headers, resolved_url)
+
+
+def _build_ambientcg_opener() -> urllib.request.OpenerDirector:
+  """Builds an HTTPS-only opener without file://, ftp://, or http:// handlers."""
+  opener = urllib.request.OpenerDirector()
+  for handler in (
+      urllib.request.ProxyHandler(),
+      urllib.request.UnknownHandler(),
+      urllib.request.HTTPSHandler(),
+      urllib.request.HTTPDefaultErrorHandler(),
+      _AmbientCGRedirectHandler(),
+      urllib.request.HTTPErrorProcessor(),
+  ):
+    opener.add_handler(handler)
+  return opener
+
+
+def _read_bounded(stream: Any, max_bytes: int, *, label: str) -> bytes:
+  """Reads at most `max_bytes` from `stream` in chunks, raising on overflow."""
+  chunks: list[bytes] = []
+  total = 0
+  while True:
+    chunk = stream.read(
+        min(_AMBIENTCG_READ_CHUNK_BYTES, max_bytes - total + 1)
+    )
+    if not chunk:
+      break
+    total += len(chunk)
+    if total > max_bytes:
+      raise ValueError(
+          f"{label} exceeded maximum allowed size of {max_bytes} bytes."
+      )
+    chunks.append(chunk)
+  return b"".join(chunks)
+
+
+def _fetch_ambientcg_bytes(
+    url: str,
+    *,
+    timeout: float,
+    max_bytes: int,
+    label: str,
+) -> bytes:
+  """Fetches bytes from an allowlisted HTTPS AmbientCG URL with size caps."""
+  _validate_ambientcg_url(url)
+  opener = _build_ambientcg_opener()
+  req = urllib.request.Request(
+      url, headers={"User-Agent": _AMBIENTCG_USER_AGENT}
+  )
+  with opener.open(req, timeout=timeout) as resp:
+    final_url = resp.geturl()
+    if final_url:
+      _validate_ambientcg_url(final_url)
+    content_length = (
+        resp.headers.get("Content-Length") if resp.headers is not None else None
+    )
+    if content_length is not None:
+      try:
+        declared_size = int(content_length)
+      except ValueError:
+        declared_size = -1
+      if declared_size > max_bytes:
+        raise ValueError(
+            f"{label} declared Content-Length {declared_size} exceeds maximum"
+            f" allowed size of {max_bytes} bytes."
+        )
+    return _read_bounded(resp, max_bytes, label=label)
+
+
 def _to_uint8_image_array(raw_bytes: bytes, want_rgb: bool) -> np.ndarray:
   """Decodes 8-bit or 16-bit PNG/JPG bytes into a normalized `uint8` array."""
   with Image.open(io.BytesIO(raw_bytes)) as img:
+    if img.width * img.height > _AMBIENTCG_MAX_IMAGE_PIXELS:
+      raise ValueError(
+          f"Image dimensions {img.width}x{img.height} exceed maximum allowed"
+          f" pixel count {_AMBIENTCG_MAX_IMAGE_PIXELS}."
+      )
     if want_rgb:
       if img.mode in ("I", "I;16", "I;16B", "I;16L", "F"):
         arr = np.asarray(img, dtype=np.float32)
@@ -940,36 +1084,60 @@ def fetch_ambientcg_maps(
     `"normal_gl"`, `"opacity"`, `"metallic"`, `"ao"`, `"displacement"`) to
     `uint8` numpy arrays (`(H, W, 3)` for RGB/normal, `(H, W)` for scalar maps).
   """
-  cache_root = os.path.abspath(
-      cache_dir or os.path.expanduser("~/.cache/mujoco_pbr_cache")
+  asset_id = _validate_ambientcg_identifier(asset_id, field_name="asset_id")
+  resolution = _validate_ambientcg_identifier(
+      resolution, field_name="resolution"
   )
-  pack_dir = os.path.join(cache_root, f"{asset_id}_{resolution}")
+
+  cache_root_path = pathlib.Path(
+      cache_dir or os.path.expanduser("~/.cache/mujoco_pbr_cache")
+  ).resolve()
+  pack_dir_path = (cache_root_path / f"{asset_id}_{resolution}").resolve()
+  if pack_dir_path == cache_root_path or not pack_dir_path.is_relative_to(
+      cache_root_path
+  ):
+    raise ValueError(
+        f"Resolved AmbientCG cache path {pack_dir_path} escapes cache root"
+        f" {cache_root_path}."
+    )
+  pack_dir = str(pack_dir_path)
   manifest_path = os.path.join(pack_dir, "_manifest.json")
 
   if os.path.isfile(manifest_path):
     with open(manifest_path, "r", encoding="utf-8") as mf:
       manifest = json.load(mf)
     out_cached: dict[str, np.ndarray] = {}
-    for ch_key, rel_file in manifest.items():
-      img_p = os.path.join(pack_dir, rel_file)
-      if os.path.isfile(img_p):
-        want_rgb = ch_key in ("color", "normal_gl")
-        with Image.open(img_p) as im:
-          out_cached[ch_key] = np.asarray(
-              im.convert("RGB" if want_rgb else "L"), dtype=np.uint8
+    if isinstance(manifest, dict):
+      for ch_key, rel_file in manifest.items():
+        if not isinstance(rel_file, str) or not rel_file:
+          continue
+        img_p_path = (pack_dir_path / rel_file).resolve()
+        if not img_p_path.is_relative_to(pack_dir_path):
+          raise ValueError(
+              f"Cached manifest entry {rel_file!r} escapes cache directory"
+              f" {pack_dir_path}."
           )
+        if img_p_path.is_file():
+          want_rgb = ch_key in ("color", "normal_gl")
+          with Image.open(img_p_path) as im:
+            out_cached[ch_key] = np.asarray(
+                im.convert("RGB" if want_rgb else "L"), dtype=np.uint8
+            )
     if out_cached:
       return out_cached
 
+  quoted_asset_id = urllib.parse.quote(asset_id, safe="")
   api_url = (
-      f"https://ambientcg.com/api/v2/full_json?id={asset_id}"
+      f"https://ambientcg.com/api/v2/full_json?id={quoted_asset_id}"
       "&include=downloadData"
   )
-  req = urllib.request.Request(
-      api_url, headers={"User-Agent": "mujoco-asset-builder/1.0"}
+  api_bytes = _fetch_ambientcg_bytes(
+      api_url,
+      timeout=25,
+      max_bytes=_AMBIENTCG_MAX_API_BYTES,
+      label=f"AmbientCG API response for {asset_id!r}",
   )
-  with urllib.request.urlopen(req, timeout=25) as resp:
-    payload = json.loads(resp.read().decode("utf-8"))
+  payload = json.loads(api_bytes.decode("utf-8"))
 
   found = payload.get("foundAssets", [])
   if not found:
@@ -1002,11 +1170,12 @@ def fetch_ambientcg_maps(
   if not chosen_url:
     raise RuntimeError(f"No zip download URL found for AmbientCG {asset_id!r}")
 
-  zip_req = urllib.request.Request(
-      chosen_url, headers={"User-Agent": "mujoco-asset-builder/1.0"}
+  zip_bytes = _fetch_ambientcg_bytes(
+      chosen_url,
+      timeout=45,
+      max_bytes=_AMBIENTCG_MAX_ZIP_BYTES,
+      label=f"AmbientCG archive for {asset_id!r}",
   )
-  with urllib.request.urlopen(zip_req, timeout=45) as zresp:
-    zip_bytes = zresp.read()
 
   channel_suffixes = (
       ("color", ("_color.", "_albedo.")),
@@ -1018,33 +1187,57 @@ def fetch_ambientcg_maps(
       ("displacement", ("_displacement.", "_height.")),
   )
 
-  os.makedirs(pack_dir, exist_ok=True)
   extracted: dict[str, np.ndarray] = {}
-  manifest_out: dict[str, str] = {}
+  total_uncompressed = 0
   with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-    for member in zf.namelist():
-      low = member.lower()
+    for info in zf.infolist():
+      if info.is_dir():
+        continue
+      member_name = info.filename.replace("\\", "/").rsplit("/", 1)[-1]
+      low = member_name.lower()
       if not low.endswith((".png", ".jpg", ".jpeg")):
         continue
       for ch_key, suffixes in channel_suffixes:
         if any(sfx in low for sfx in suffixes) and ch_key not in extracted:
-          raw = zf.read(member)
+          if info.file_size > _AMBIENTCG_MAX_MEMBER_BYTES:
+            raise ValueError(
+                f"AmbientCG zip member {info.filename!r} declared size"
+                f" {info.file_size} exceeds maximum allowed size of"
+                f" {_AMBIENTCG_MAX_MEMBER_BYTES} bytes."
+            )
+          remaining_budget = (
+              _AMBIENTCG_MAX_TOTAL_UNCOMPRESSED_BYTES - total_uncompressed
+          )
+          member_limit = min(_AMBIENTCG_MAX_MEMBER_BYTES, remaining_budget)
+          if member_limit <= 0:
+            raise ValueError(
+                "AmbientCG archive total extracted bytes exceeded maximum"
+                f" allowed size of {_AMBIENTCG_MAX_TOTAL_UNCOMPRESSED_BYTES}"
+                " bytes."
+            )
+          with zf.open(info, "r") as zmember:
+            raw = _read_bounded(
+                zmember,
+                member_limit,
+                label=f"AmbientCG zip member {info.filename!r}",
+            )
+          total_uncompressed += len(raw)
           want_rgb = ch_key in ("color", "normal_gl")
           arr_u8 = _to_uint8_image_array(raw, want_rgb=want_rgb)
           extracted[ch_key] = arr_u8
-          out_name = f"{ch_key}.png"
-          Image.fromarray(arr_u8).save(os.path.join(pack_dir, out_name))
-          manifest_out[ch_key] = out_name
           if ch_key == "color" and "opacity" not in extracted:
             with Image.open(io.BytesIO(raw)) as cim:
               if "A" in cim.getbands():
                 alpha_arr = np.asarray(cim.getchannel("A"), dtype=np.uint8)
                 if alpha_arr.min() < 250:
                   extracted["opacity"] = alpha_arr
-                  Image.fromarray(alpha_arr).save(
-                      os.path.join(pack_dir, "opacity.png")
-                  )
-                  manifest_out["opacity"] = "opacity.png"
+
+  os.makedirs(pack_dir, exist_ok=True)
+  manifest_out: dict[str, str] = {}
+  for ch_key, arr_u8 in extracted.items():
+    out_name = f"{ch_key}.png"
+    Image.fromarray(arr_u8).save(os.path.join(pack_dir, out_name))
+    manifest_out[ch_key] = out_name
 
   with open(manifest_path, "w", encoding="utf-8") as mf:
     json.dump(manifest_out, mf, indent=2)
