@@ -174,16 +174,26 @@ passing `<workspace_dir>` explicitly (always using the user-specified directory
 when one is given):
 
 ```bash
+# Default model-only mode (XML/URDF/MJB; skips sim_plugin.py and viewer_plugin.py):
 <python_with_mujoco_studio> <skill_dir>/scripts/studiod.py --workspace_dir=<workspace_dir>
+
+# Enable workspace Python plugins only for a trusted workspace:
+<python_with_mujoco_studio> <skill_dir>/scripts/studiod.py --workspace_dir=<workspace_dir> --trust_workspace_plugins
 ```
+
+By default, `studiod.py` runs in model-only mode and skips `sim_plugin.py` and
+`viewer_plugin.py` without adding `<workspace_dir>` to `sys.path`. Before
+passing `--trust_workspace_plugins` (or `--trust-workspace-plugins`) on an
+external, shared, or freshly cloned directory, verify with the user that they
+trust the workspace code.
 
 When `<workspace_dir>` has no scene XML or plugin files yet, `studiod` scaffolds
 starter `messages.py`, `sim_plugin.py`, and `viewer_plugin.py` files (copied
 from `scripts/studiod/templates/`): a toy-drop scene built in Python, with panel
-controls for its seed, drop height, and toy size, and a bake button. With no
-`scene.xml`, `studiod` dispatches `LoadModelEvent(path='')` on startup and the
-sim plugin builds the scene; when a scene XML exists, `studiod` passes its path
-and shows the file.
+controls for its seed, drop height, and toy size, and a bake button. With no `scene.xml`, `studiod` dispatches `LoadModelEvent(path='')` on startup
+and requires `--trust_workspace_plugins` to load the scaffolded `sim_plugin.py`
+and `viewer_plugin.py`; when a scene XML exists, `studiod` passes its path and
+shows the file.
 
 Include the sidecar pill in your reply so the user can open the interactive 3D
 viewer in one click:

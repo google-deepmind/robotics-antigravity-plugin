@@ -61,7 +61,8 @@ class DaemonSimPlugin(plugin.SimPlugin):
             error=(
                 f'No scene XML in {self._daemon_state.workspace_dir} and no'
                 ' sim plugin handled LoadModelEvent. Add scene.xml, or an'
-                ' on_load_model handler that calls self.handle.set_model().'
+                ' on_load_model handler that calls self.handle.set_model()'
+                ' and pass --trust_workspace_plugins for a trusted workspace.'
             ),
         )
     except Exception:  # pylint: disable=broad-exception-caught

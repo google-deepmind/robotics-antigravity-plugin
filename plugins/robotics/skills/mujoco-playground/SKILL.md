@@ -32,8 +32,8 @@ Compose live MuJoCo Studio visualization, perception, IK, collision-aware planni
      `if self in event.plugins: self.handle.reload()` on `HotReloadEvent`),
      place `viewer_plugin.py` / `messages.py` alongside it, launch `studiod.py`
      with `<playground_dir>/.venv/bin/python`
-     (`<mujoco-studio-sidecar>/scripts/studiod.py --workspace_dir=<dir>`,
-     `IsDaemon: true`), include
+     (`<mujoco-studio-sidecar>/scripts/studiod.py --workspace_dir=<dir> --trust_workspace_plugins`
+     after confirming `<dir>` is trusted, `IsDaemon: true`), include
      `[MuJoCo Studio](sidecar://robotics/mujoco_studio/)`, and verify
      `/_studio/status` after edits (or stream `PlaygroundSim2Real` rollouts to
      a Studio `ViewerHandle` via `env.attach_studio(handle)`).

@@ -13,9 +13,10 @@
 # limitations under the License.
 """MuJoCo Studio Web daemon for agent-driven live simulation.
 
-Launches `mujoco.studio.launch_web` with hot-reload on the simulation scene and
-workspace plugins (`sim_plugin.py` / `viewer_plugin.py`), Studio's built-in step
-control and history plugins, and the daemon helpers in `studiod/plugins.py`.
+Launches `mujoco.studio.launch_web` with hot-reload on the simulation scene
+(and opt-in workspace plugins `sim_plugin.py` / `viewer_plugin.py` when
+`--trust_workspace_plugins` is passed), Studio's built-in step control and
+history plugins, and the daemon helpers in `studiod/plugins.py`.
 
 Usage:
   - In a monorepo workspace: run target `...prod/plugins/robotics:studiod`
@@ -109,16 +110,39 @@ logger = logging.getLogger(__name__)
 
 
 def _load_workspace_plugins(
-    workspace_dir: pathlib.Path, daemon_state: state.DaemonState
+    workspace_dir: pathlib.Path,
+    daemon_state: state.DaemonState,
+    *,
+    trust_workspace_plugins: bool = False,
 ) -> list[plugin.Plugin]:
-  """Loads `sim_plugin.py` and `viewer_plugin.py` using `plugin.load_plugins`."""
+  """Loads workspace plugins only when `trust_workspace_plugins` is True."""
+  candidates = [
+      (comp, workspace_dir / f'{comp}.py')
+      for comp in ('sim_plugin', 'viewer_plugin')
+      if (workspace_dir / f'{comp}.py').is_file()
+  ]
+  if not candidates:
+    return []
+  if not trust_workspace_plugins:
+    names = ', '.join(path.name for _, path in candidates)
+    logger.warning(
+        'Skipping workspace plugin(s) %s in %s because'
+        ' --trust_workspace_plugins is not set.',
+        names,
+        workspace_dir,
+    )
+    print(
+        f'[studiod] Skipping workspace plugin(s) {names} in'
+        f' {workspace_dir}; pass --trust_workspace_plugins to load'
+        ' plugins for a trusted workspace.',
+        flush=True,
+    )
+    return []
+  workspace_str = os.path.abspath(os.fspath(workspace_dir))
+  if workspace_str not in sys.path:
+    sys.path.append(workspace_str)
   loaded: list[plugin.Plugin] = []
-  if str(workspace_dir) not in sys.path:
-    sys.path.insert(0, str(workspace_dir))
-  for comp in ('sim_plugin', 'viewer_plugin'):
-    py_path = workspace_dir / f'{comp}.py'
-    if not py_path.is_file():
-      continue
+  for comp, py_path in candidates:
     try:
       loaded.extend(plugin.load_plugins([py_path]))
       daemon_state.record_status(comp, ok=True, error=None)
@@ -200,7 +224,11 @@ def main(argv: Sequence[str] | None = None) -> None:
   daemon_viewer_plugin = daemon_plugins.DaemonViewerPlugin(
       daemon_state, compact_ui=opts.compact_ui
   )
-  user_plugins = _load_workspace_plugins(workspace_dir, daemon_state)
+  user_plugins = _load_workspace_plugins(
+      workspace_dir,
+      daemon_state,
+      trust_workspace_plugins=opts.trust_workspace_plugins,
+  )
   hot_reload_spec = ','.join(
       ['model', *(type(p).__name__ for p in user_plugins)]
   )

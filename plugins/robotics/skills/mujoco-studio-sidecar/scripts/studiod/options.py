@@ -32,6 +32,7 @@ class DaemonOptions:
   scaffold: bool = True
   compact_ui: bool = True
   open_browser: bool = False
+  trust_workspace_plugins: bool = False
   headless_test_steps: int = 0
 
 
@@ -40,10 +41,13 @@ def _add_bool_flag(
     name: str,
     default: bool,
     help_text: str,
+    *,
+    aliases: Sequence[str] = (),
 ) -> None:
   """Adds `--flag`, `--no-flag`, and `--noflag` boolean flag variants."""
   arg_parser.add_argument(
       f'--{name}',
+      *(f'--{alias}' for alias in aliases),
       dest=name,
       action='store_true',
       default=default,
@@ -52,6 +56,7 @@ def _add_bool_flag(
   arg_parser.add_argument(
       f'--no-{name}',
       f'--no{name}',
+      *(f'--no-{alias}' for alias in aliases),
       dest=name,
       action='store_false',
       help=argparse.SUPPRESS,
@@ -127,6 +132,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
       False,
       'Whether WebViewer should open a standalone browser tab on startup.',
   )
+  _add_bool_flag(
+      arg_parser,
+      'trust_workspace_plugins',
+      False,
+      'Load sim_plugin.py and viewer_plugin.py from --workspace_dir. Disabled'
+      ' by default so startup stays model-only unless explicitly enabled for a'
+      ' trusted workspace.',
+      aliases=('trust-workspace-plugins',),
+  )
   arg_parser.add_argument(
       '--headless_test_steps',
       type=int,
@@ -156,5 +170,6 @@ def parse_daemon_options(argv: Sequence[str] | None = None) -> DaemonOptions:
       scaffold=bool(ns.scaffold),
       compact_ui=bool(ns.compact_ui),
       open_browser=bool(ns.open_browser),
+      trust_workspace_plugins=bool(ns.trust_workspace_plugins),
       headless_test_steps=int(ns.headless_test_steps),
   )
