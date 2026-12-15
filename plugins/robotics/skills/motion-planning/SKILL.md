@@ -11,9 +11,6 @@ metadata:
   publisher: google
 ---
 
-<!-- disableFinding(LINE_OVER_80) -->
-<!-- disableFinding(HEADING_FUNCTION) -->
-
 # Collision-Aware Motion Planning ([`motion_planner.py`](scripts/motion_planner.py))
 
 Import `import motion_planner as mp` (prepending `<skill_dir>/scripts` to `sys.path` if needed).

@@ -11,7 +11,6 @@ description: >-
   STEP/SDF/URDF/OpenUSD/USDZ/GLB/CAD-to-XML converters, furniture/ergonomics
   linters, or generic Blender scripts where MuJoCo is not explicitly named.
 ---
-<!-- disableFinding(LINK_RELATIVE_G3DOC) -->
 
 # MuJoCo Asset Construction & Best Practices
 

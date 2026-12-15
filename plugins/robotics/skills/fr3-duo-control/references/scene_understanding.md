@@ -1,5 +1,3 @@
-<!-- disableFinding(LINK_RELATIVE_G3DOC) -->
-
 # Scene Understanding (`fr3_vqa.py`)
 
 Use [`fr3_vqa.py`](../scripts/fr3_vqa.py) to query Gemini over

@@ -1,5 +1,3 @@
-<!-- disableFinding(LINK_RELATIVE_G3DOC) -->
-
 # Multi-Phase Task Execution (`Fr3Session`)
 
 Use [`Fr3Session`](../scripts/fr3_session.py) to run multi-phase tasks inside

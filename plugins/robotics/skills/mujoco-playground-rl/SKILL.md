@@ -45,7 +45,7 @@ vision manipulation RL tasks in `mujoco_playground`.
     ranges, actuators (`gainprm`/`biasprm`/`forcerange`), sites, cameras,
     keyframes, and active collision geoms in **one** Python command, and rely on
     Section 3's `reaf_sim` reference rather than reading
-    `third_party/reaf_sim/` internals or running `inspect.getsource`.
+    `reaf_sim` internals or running `inspect.getsource`.
 - **Public Imports & AST Audit Rules in `tasks/` & `robots/`**:
   - `rl_task_check.py` rejects private `._src` imports, `__all__`, and **any**
     module-scope `.compile()` call (including `MjSpec.compile()` or
