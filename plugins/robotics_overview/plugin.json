@@ -1,0 +1,21 @@
+{
+  "name": "robotics-overview",
+  "displayName": "Robotics Overview",
+  "version": "0.2.0",
+  "category": "research",
+  "logo": "assets/logo.svg",
+  "description": "Overview and routing guide for the Antigravity Robotics plugin suite and companion CAD and Simulation plugin, plus a skill for packaging and sharing robotics demos.",
+  "keywords": [
+    "robotics",
+    "overview",
+    "mujoco",
+    "sim2real",
+    "manipulation",
+    "simulation"
+  ],
+  "suggestedPrompts": [
+    "Give me an overview of the Robotics plugins",
+    "Which Robotics plugin should I install for MuJoCo simulation or real robot bring-up?",
+    "Package my robotics demo to share on GitHub Discussions"
+  ]
+}

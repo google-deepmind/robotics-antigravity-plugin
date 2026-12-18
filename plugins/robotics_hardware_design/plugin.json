@@ -1,0 +1,21 @@
+{
+  "name": "robotics-hardware-design",
+  "displayName": "Robotics Hardware Design",
+  "version": "0.2.0",
+  "category": "research",
+  "logo": "assets/logo.svg",
+  "description": "Design, verify, and build 3D-printable robot tools, fixtures, scenes, and articulated desktop robots in MuJoCo with fail-early checks and hobbyist build packs.",
+  "keywords": [
+    "robotics",
+    "hardware-design",
+    "cad",
+    "3d-printing",
+    "codesign",
+    "mujoco"
+  ],
+  "suggestedPrompts": [
+    "Check whether parts_tray.stl prints cleanly without supports and export it as a MuJoCo asset",
+    "Co-design a 3D-printed gripper finger adapter and grasp skill in MuJoCo before printing",
+    "Plan a Phase 1 tethered articulated servo robot from my in-hand parts, run FEA, MuJoCo, and fail-early photo/coupon checks, and package a print_pack.zip"
+  ]
+}

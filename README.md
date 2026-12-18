@@ -7,15 +7,18 @@
 
 ## Advancing accessible robotics
 
-The Robotics plugin brings frontier spatial reasoning, multimodal perception,
-and code generation directly into the real-time robot loop. Your agent writes
-the controller, tests it in [MuJoCo](https://mujoco.org) simulation, and runs
-the same code on a real robot arm. You can also work in simulation only, with
-no robot hardware. This makes closed-loop control, rapid hardware bring-up, and
-continuous robotics applications fast and affordable enough for everyday use.
+The Antigravity Robotics plugin suite brings frontier spatial reasoning,
+multimodal perception, and code generation directly into the real-time robot
+loop across five focused plugins: **Robotics Overview**, **Robotics Simulation
+(MuJoCo)**, **Robotics Planning & Control**, **Robotics Hardware Design**, and
+**Human-Robot Interaction**. Your agent writes the controller, tests it in
+[MuJoCo](https://mujoco.org) simulation, and runs the same code on a real robot
+arm. You can also work in simulation only, with no robot hardware. This makes
+closed-loop control, rapid hardware bring-up, and continuous robotics
+applications fast and affordable enough for everyday use.
 
 <p align="center">
-  <img src="plugins/robotics/assets/infographic.png" alt="Robotics plugin loop: bring up, perceive, plan, act, and verify, with the same controller in MuJoCo simulation and on the real robot" width="100%" />
+  <img src="plugins/robotics_planning_and_control/assets/infographic.png" alt="Robotics Planning and Control loop: bring up and calibrate, perceive in 3D from RGB, plan IK and collision-free paths, act with visual servoing, pick-and-place, and REPL, and stay safe with speed caps and safe park" width="100%" />
 </p>
 
 ## Examples
@@ -26,7 +29,7 @@ An I2RT YAM Pro arm sorts cookies from a moving conveyor belt into two boxes.
 
 Simulation (MuJoCo) | Real robot
 :-----------------: | :--------:
-<img src="plugins/robotics/assets/cookie_factory_sim.gif" alt="Cookie sorting in MuJoCo simulation" width="420" /> | <img src="plugins/robotics/assets/cookie_factory_real.gif" alt="Cookie sorting on a real I2RT YAM Pro arm" width="420" />
+<img src="plugins/robotics_planning_and_control/assets/cookie_factory_sim.gif" alt="Cookie sorting in MuJoCo simulation" width="420" /> | <img src="plugins/robotics_planning_and_control/assets/cookie_factory_real.gif" alt="Cookie sorting on a real I2RT YAM Pro arm" width="420" />
 
 ## Example prompts
 
@@ -62,14 +65,19 @@ Simulation (MuJoCo) | Real robot
 
 1.  Download and install the latest version of Google Antigravity from
     [antigravity.google](https://antigravity.google/).
-2.  Install the plugin directly from GitHub, or clone it into your local plugins
-    directory:
+2.  Install all five plugins directly from GitHub, install an individual
+    domain plugin by subdirectory URL, or install from the Google Antigravity
+    Marketplace:
 
     ```bash
+    # Install all robotics plugins
     agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin
+
+    # Or install a single domain plugin (for example, Robotics Simulation (MuJoCo))
+    agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin/tree/main/plugins/robotics_simulation
     ```
 
-    Or copy the plugin manually and restart Google Antigravity:
+    Or clone and copy the plugins manually and restart Google Antigravity:
 
     ```bash
     git clone https://github.com/google-deepmind/robotics-antigravity-plugin.git
@@ -87,13 +95,15 @@ npx skills add google-deepmind/robotics-antigravity-plugin
 
 ### MuJoCo skills
 
-If you install the **Robotics** plugin from the Google Antigravity Marketplace,
-the seven [MuJoCo](https://mujoco.org) API skills (`mujoco-python`,
+If you install the **Robotics Simulation (MuJoCo)** (`robotics-simulation`)
+plugin from the Google Antigravity Marketplace, the seven
+[MuJoCo](https://mujoco.org) API skills (`mujoco-python`,
 `mujoco-spec-editing`, `mujoco-rendering`, `mujoco-accelerated`,
-`mujoco-parity`, `mujoco-studio`, and `mujoco-gui`) are already bundled.
+`mujoco-parity`, `mujoco-studio`, and `mujoco-gui`) are already bundled in its
+Marketplace package.
 
-If you install from this GitHub repository, install the MuJoCo skills from the
-canonical
+If you install from this GitHub repository (which does not duplicate those
+upstream skills), install the MuJoCo skills from the canonical
 [MuJoCo repository](https://github.com/google-deepmind/mujoco/tree/main/doc/skills):
 
 ```bash
@@ -117,13 +127,22 @@ or join the community on [Discord](https://discord.gg/kScuEFk44z).
 
 ```text
 robotics-antigravity-plugin/
-├── plugins.json                 # Top-level plugin discovery manifest
+├── plugins.json                         # Top-level plugin discovery manifest
 └── plugins/
-    └── robotics/                # Unified robotics plugin (perception, planning, control, sim2real, MuJoCo Studio, and robot bring-up)
+    ├── robotics_overview/               # Suite directory, plugin routing, and demo sharing (share-example)
+    ├── robotics_simulation/             # MuJoCo simulation, Playground RL, asset authoring/auditing, SysID, and MuJoCo Studio sidecar
+    ├── robotics_planning_and_control/   # Real-robot bring-up, calibration, 3D perception, motion planning, visual servoing, pick-and-place, and safety rules
+    ├── robotics_hardware_design/        # Printable CAD-to-MuJoCo conversion and hardware-skill co-design
+    └── human_robot_interaction/         # Expressive robot gestures and video-guided gesture imitation
 ```
 
-See [plugins/robotics/README.md](plugins/robotics/README.md) for the plugin
-overview.
+See each plugin's README for full details:
+
+*   [Robotics Overview](plugins/robotics_overview/README.md) (`robotics-overview`)
+*   [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md) (`robotics-simulation`)
+*   [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md) (`robotics-planning-and-control`)
+*   [Robotics Hardware Design](plugins/robotics_hardware_design/README.md) (`robotics-hardware-design`)
+*   [Human-Robot Interaction](plugins/human_robot_interaction/README.md) (`human-robot-interaction`)
 
 ## Safety on real robots
 

@@ -1,0 +1,19 @@
+{
+  "name": "human-robot-interaction",
+  "displayName": "Human-Robot Interaction",
+  "version": "0.2.0",
+  "category": "research",
+  "logo": "assets/logo.svg",
+  "description": "Human-robot interaction (HRI) skills for expressive robot gestures, video-guided gesture imitation in MuJoCo, and social robotics workflows.",
+  "keywords": [
+    "robotics",
+    "hri",
+    "human-robot-interaction",
+    "gestures",
+    "social-robotics"
+  ],
+  "suggestedPrompts": [
+    "Make the Unitree G1 in MuJoCo wave hello like the person in wave.mp4",
+    "Build a gesture library for a reception robot from clips in demos/ (greeting, pointing, bow) and show the final videos"
+  ]
+}

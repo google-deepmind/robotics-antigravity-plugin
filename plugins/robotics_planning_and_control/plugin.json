@@ -1,0 +1,25 @@
+{
+  "name": "robotics-planning-and-control",
+  "displayName": "Robotics Planning & Control",
+  "version": "0.2.0",
+  "category": "research",
+  "logo": "assets/logo.svg",
+  "description": "Bring up, calibrate, perceive, plan, and control real and simulated robots: 3D localization, IK, collision-free motion planning, visual servoing, pick-and-place, live REPL, and safety rules.",
+  "keywords": [
+    "robotics",
+    "planning",
+    "control",
+    "manipulation",
+    "calibration",
+    "bringup",
+    "perception",
+    "motion-planning",
+    "visual-servoing",
+    "pick-and-place"
+  ],
+  "suggestedPrompts": [
+    "Bring up and calibrate my SO-101, I2RT YAM, XLeRobot, or FR3 Duo robot",
+    "Pick up the blue marker from the table and place it into the bin",
+    "Place the pen deep inside the tall box without touching the walls"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "robotics-simulation",
+  "displayName": "Robotics Simulation (MuJoCo)",
+  "version": "0.2.0",
+  "category": "research",
+  "logo": "assets/logo.svg",
+  "description": "Build and inspect live MuJoCo Studio simulations, author and audit 3D assets in Blender, run system identification, train GPU RL policies, and stress-test sim-to-real controllers.",
+  "keywords": [
+    "robotics",
+    "mujoco",
+    "simulation",
+    "mujoco-studio",
+    "sim2real",
+    "rl",
+    "sysid",
+    "assets"
+  ],
+  "suggestedPrompts": [
+    "Build a MuJoCo simulation of a tabletop robot stacking colored blocks and open it live in MuJoCo Studio",
+    "Create a MuJoCo asset in Blender from this product photo, run the 10-scenario physics audit, and render a 360-degree turntable video",
+    "Run the Sim-to-Real Gauntlet or train a GPU RL policy in MuJoCo Playground"
+  ]
+}
