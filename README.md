@@ -30,10 +30,10 @@ which plugin to install. For example:
 | What you want to do | Plugin guide |
 | :--- | :--- |
 | Find the right plugin for your task | [Robotics Overview](plugins/robotics_overview/README.md) |
-| Build scenes, train policies, or test a controller | [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md) |
 | Calibrate cameras, plan motions, or control a robot arm | [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md) |
-| Design and test printable grippers, fixtures, or robots | [Robotics Hardware Design](plugins/robotics_hardware_design/README.md) |
+| Build scenes, train policies, or test a controller | [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md) |
 | Teach a robot gestures from video | [Human-Robot Interaction](plugins/human_robot_interaction/README.md) |
+| Design and test printable grippers, fixtures, or robots | [Robotics Hardware Design](plugins/robotics_hardware_design/README.md) |
 
 To move from simulation to a real arm, add **Robotics Planning & Control**.
 It includes setup guides for the SO-101, I2RT YAM and YAM Pro, XLeRobot, and
@@ -50,20 +50,35 @@ Franka Research 3 Duo.
 
 Try the prompts below to build your own versions of these demos.
 
-### [Robotics Hardware Design](plugins/robotics_hardware_design/README.md): Build a ball track for an SO-101
+### [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md)
 
-A LeRobot SO-101 picks up a ball and drops it onto a six-piece track. Compare
-how the ball rolls in MuJoCo and on the 3D-printed track.
+#### [Sort cookies off a moving conveyor (real-to-sim-to-real)](plugins/robotics_planning_and_control/README.md#cookie-factory)
+
+Recreate a real workcell in MuJoCo, iterate on the controller in simulation, and
+deploy the same code back to hardware. Here, an I2RT YAM Pro arm sorts cookies
+from a moving conveyor belt into two boxes using the same controller in MuJoCo
+and on the real robot.
 
 | In MuJoCo | Real robot |
 | :---: | :---: |
-| <img src="plugins/robotics_hardware_design/assets/ball_track_sim.gif" alt="A simulated SO-101 arm drops a red ball onto a curved track" width="420" /> | <img src="plugins/robotics_hardware_design/assets/ball_track_real.gif" alt="A real SO-101 arm releases the ball onto the 3D-printed track" width="420" /> |
+| <img src="plugins/robotics_planning_and_control/assets/cookie_factory_sim.gif" alt="Cookie sorting off a moving conveyor belt in MuJoCo simulation" width="420" /> | <img src="plugins/robotics_planning_and_control/assets/cookie_factory_real.gif" alt="Cookie sorting off a moving conveyor belt on a real I2RT YAM Pro arm" width="420" /> |
 
-> Design a modular ball track that I can print without supports. In MuJoCo,
-> have an SO-101 drop the ball onto the track. If it jumps the first bend,
-> adjust the curve and show me both runs.
+> Model this conveyor workcell in MuJoCo, write a controller for an I2RT YAM Pro
+> arm to pick cookies off the moving belt and sort them into two boxes, verify
+> it in simulation, and then prepare the same controller for the real arm.
 
-[See the CAD model and all six parts on the print bed.](plugins/robotics_hardware_design/README.md#3d-printed-modular-ball-track)
+#### [Pack an order with two arms](plugins/robotics_planning_and_control/README.md#soap-store-fulfillment)
+
+Two I2RT YAM Pro arms pack a box with mint and citrus soaps. Watch the right
+arm take a thank-you note straight from the printer and tuck it into the box.
+The clip runs at 20× speed.
+
+<p align="center">
+  <img src="plugins/robotics_planning_and_control/assets/soap_store_real.gif" alt="Two YAM Pro arms pack mint and citrus soap and add a note from the printer, shown at 20× speed" width="640" />
+</p>
+
+> In MuJoCo, have two YAM Pro arms pack a box with one bar of soap each. Can
+> they pick up both bars at once without bumping into each other?
 
 ### [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md): Can a pelican steer a bicycle with one wing?
 
@@ -81,23 +96,6 @@ upright even when the pelican lets go with one wing to wave.
 
 [Follow the walkthrough](plugins/robotics_simulation/README.md#example-simulation-of-a-pelican-riding-a-bicycle)
 from building the pelican in Blender to testing its balance in a crosswind.
-
-### [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md#soap-store-fulfillment): Pack an order with two arms
-
-Two I2RT YAM Pro arms pack a box with mint and citrus soaps. Watch the right
-arm take a thank-you note straight from the printer and tuck it into the box.
-The clip runs at 20× speed.
-
-<p align="center">
-  <img src="plugins/robotics_planning_and_control/assets/soap_store_real.gif" alt="Two YAM Pro arms pack mint and citrus soap and add a note from the printer, shown at 20× speed" width="640" />
-</p>
-
-> In MuJoCo, have two YAM Pro arms pack a box with one bar of soap each. Can
-> they pick up both bars at once without bumping into each other?
-
-In the [cookie sorter demo](plugins/robotics_planning_and_control/README.md#cookie-factory),
-the same controller guides the arm as it picks cookies off a moving conveyor
-in MuJoCo and on real hardware.
 
 ### [Human-Robot Interaction](plugins/human_robot_interaction/README.md#human-video-to-simulation-nao): Teach Nao to shrug
 
@@ -121,6 +119,21 @@ A visual match doesn't check balance or motor torque. Validate the motion on
 your robot's control system before trying it on hardware.
 
 [Watch four tabletop Tinybots perform “Jingle Bells” together.](plugins/human_robot_interaction/README.md#bridging-large-embodiment-gaps-with-video-generated-references-tinybot)
+
+### [Robotics Hardware Design](plugins/robotics_hardware_design/README.md): Build a ball track for an SO-101
+
+A LeRobot SO-101 picks up a ball and drops it onto a six-piece track. Compare
+how the ball rolls in MuJoCo and on the 3D-printed track.
+
+| In MuJoCo | Real robot |
+| :---: | :---: |
+| <img src="plugins/robotics_hardware_design/assets/ball_track_sim.gif" alt="A simulated SO-101 arm drops a red ball onto a curved track" width="420" /> | <img src="plugins/robotics_hardware_design/assets/ball_track_real.gif" alt="A real SO-101 arm releases the ball onto the 3D-printed track" width="420" /> |
+
+> Design a modular ball track that I can print without supports. In MuJoCo,
+> have an SO-101 drop the ball onto the track. If it jumps the first bend,
+> adjust the curve and show me both runs.
+
+[See the CAD model and all six parts on the print bed.](plugins/robotics_hardware_design/README.md#3d-printed-modular-ball-track)
 
 ## Installation
 
