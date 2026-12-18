@@ -1,176 +1,200 @@
-# Robotics (`robotics-antigravity-plugin`)
+# Robotics for Google Antigravity
 
-[![Website](https://img.shields.io/badge/website-deepmind.google-0053d6)](https://deepmind.google/models/gemini-robotics/)
+[![Gemini Robotics](https://img.shields.io/badge/website-deepmind.google-0053d6)](https://deepmind.google/models/gemini-robotics/)
 [![Discord](https://img.shields.io/badge/discord-join-5865F2)](https://discord.gg/kScuEFk44z)
 [![Discussions](https://img.shields.io/badge/discussions-GitHub-2ea44f)](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
-[![License](https://img.shields.io/github/license/google-deepmind/robotics-antigravity-plugin)](https://github.com/google-deepmind/robotics-antigravity-plugin/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/google-deepmind/robotics-antigravity-plugin)](LICENSE)
 
-## Advancing accessible robotics
+Ask [Google Antigravity](https://antigravity.google/) to build a
+[MuJoCo](https://mujoco.org/) scene, write a robot controller, or design a part
+for your 3D printer. These five plugins give your agent the skills and scripts
+to test a task in simulation and run it on hardware. **You don't need a robot
+to get started.**
 
-The Antigravity Robotics plugin suite brings frontier spatial reasoning,
-multimodal perception, and code generation directly into the real-time robot
-loop across five focused plugins: **Robotics Overview**, **Robotics Simulation
-(MuJoCo)**, **Robotics Planning & Control**, **Robotics Hardware Design**, and
-**Human-Robot Interaction**. Your agent writes the controller, tests it in
-[MuJoCo](https://mujoco.org) simulation, and runs the same code on a real robot
-arm. You can also work in simulation only, with no robot hardware. This makes
-closed-loop control, rapid hardware bring-up, and continuous robotics
-applications fast and affordable enough for everyday use.
+![Robotics Overview helps you choose plugins and share demos. Robotics Simulation (MuJoCo) tests controllers, Robotics Planning & Control guides robot arms, Robotics Hardware Design creates printable parts, and Human-Robot Interaction teaches gestures from video.](plugins/overview.png)
 
-<p align="center">
-  <img src="plugins/robotics_planning_and_control/assets/infographic.png" alt="Robotics Planning and Control loop: bring up and calibrate, perceive in 3D from RGB, plan IK and collision-free paths, act with visual servoing, pick-and-place, and REPL, and stay safe with speed caps and safe park" width="100%" />
-</p>
+[Quick start](#quick-start) · [Choose a plugin](#choose-a-plugin) ·
+[Examples](#examples) · [Install from GitHub](#installation)
+
+## Quick start
+
+Install **Robotics Overview** from the [Google Antigravity](https://antigravity.google/)
+Marketplace or [from GitHub](#installation). Then describe your task and ask
+which plugin to install. For example:
+
+> I want Nao to copy a wave from a video. Which robotics plugin should I
+> install?
+
+## Choose a plugin
+
+| What you want to do | Plugin guide |
+| :--- | :--- |
+| Find the right plugin for your task | [Robotics Overview](plugins/robotics_overview/README.md) |
+| Build scenes, train policies, or test a controller | [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md) |
+| Calibrate cameras, plan motions, or control a robot arm | [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md) |
+| Design and test printable grippers, fixtures, or robots | [Robotics Hardware Design](plugins/robotics_hardware_design/README.md) |
+| Teach a robot gestures from video | [Human-Robot Interaction](plugins/human_robot_interaction/README.md) |
+
+To move from simulation to a real arm, add **Robotics Planning & Control**.
+It includes setup guides for the SO-101, I2RT YAM and YAM Pro, XLeRobot, and
+Franka Research 3 Duo.
+
+> [!WARNING]
+> A moving robot can injure people and damage equipment. A successful simulation
+> doesn't guarantee safe motion. Read the [physical robot safety rules](plugins/robotics_planning_and_control/rules/physical_robot_safety.md)
+> before running on hardware. Stay next to the robot, clear the workspace, and
+> keep a way to cut power within reach. You are responsible for operating your
+> robot safely.
 
 ## Examples
 
-### Cookie factory
+Try the prompts below to build your own versions of these demos.
 
-An I2RT YAM Pro arm sorts cookies from a moving conveyor belt into two boxes.
+### [Robotics Hardware Design](plugins/robotics_hardware_design/README.md): Build a ball track for an SO-101
 
-Simulation (MuJoCo) | Real robot
-:-----------------: | :--------:
-<img src="plugins/robotics_planning_and_control/assets/cookie_factory_sim.gif" alt="Cookie sorting in MuJoCo simulation" width="420" /> | <img src="plugins/robotics_planning_and_control/assets/cookie_factory_real.gif" alt="Cookie sorting on a real I2RT YAM Pro arm" width="420" />
+A LeRobot SO-101 picks up a ball and drops it onto a six-piece track. Compare
+how the ball rolls in MuJoCo and on the 3D-printed track.
 
-## Example prompts
+| In MuJoCo | Real robot |
+| :---: | :---: |
+| <img src="plugins/robotics_hardware_design/assets/ball_track_sim.gif" alt="A simulated SO-101 arm drops a red ball onto a curved track" width="420" /> | <img src="plugins/robotics_hardware_design/assets/ball_track_real.gif" alt="A real SO-101 arm releases the ball onto the 3D-printed track" width="420" /> |
 
-### Simulation only (no robot needed)
+> Design a modular ball track that I can print without supports. In MuJoCo,
+> have an SO-101 drop the ball onto the track. If it jumps the first bend,
+> adjust the curve and show me both runs.
 
-*   *"Generate a pelican riding a bicycle simulation in MuJoCo."*
-*   *"Create a MuJoCo grocery sorting task using a LeRobot SO-101 arm.
-    Scatter groceries of different shapes and sizes across a countertop, and
-    have the robot sort them into designated bins without crushing fragile items
-    or knocking anything over. Include randomized layouts. Show me some example
-    successful trajectories."*
-*   *"Build a realistic coffee shop scene in MuJoCo with bimanual Franka
-    Research 3 robot arms, espresso machine, cups, and serving counter. Program
-    the robot to pick up an empty cup, place it beneath the coffee dispenser,
-    and deliver the finished drink onto a tray. All object movements must be
-    driven by contact from the robot."*
-*   *"In simulation, build my setup from these photos: one YAM Pro arm, a
-    moving conveyor belt, two types of cookies, and two boxes. Use the YAM Pro
-    arm to pick each cookie off the moving belt and place it in the matching
-    box. Test it across several runs and show me a video."*
+[See the CAD model and all six parts on the print bed.](plugins/robotics_hardware_design/README.md#3d-printed-modular-ball-track)
 
-### Real robot
+### [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md): Can a pelican steer a bicycle with one wing?
 
-*   *"Bring up my real SO-101 arm and use it to pick up the blue marker
-    from the table. Record a video."*
-*   *"Bring up my real YAM arm and use it to wave hi. Record a video."*
-*   *"Bring up my real YAM arm and use it to place the pen several inches
-    deep inside the tall box without touching the walls. Record a video."*
+The bicycle has no motors. The pelican pedals with its feet and steers with
+its wings. The balance controller runs 500 times a second, keeping the bike
+upright even when the pelican lets go with one wing to wave.
+
+<p align="center">
+  <img src="plugins/robotics_simulation/assets/pelican_bicycle.gif" alt="MuJoCo Studio compares the pelican steering with one wing and two, then tests ice, wind, and bumps" width="800" />
+</p>
+
+> Simulate a pelican riding a bicycle in MuJoCo. Compare three rides side by
+> side: dry pavement, ice, and dry pavement with balance control turned off.
+> Which riders stay upright?
+
+[Follow the walkthrough](plugins/robotics_simulation/README.md#example-simulation-of-a-pelican-riding-a-bicycle)
+from building the pelican in Blender to testing its balance in a crosswind.
+
+### [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md#soap-store-fulfillment): Pack an order with two arms
+
+Two I2RT YAM Pro arms pack a box with mint and citrus soaps. Watch the right
+arm take a thank-you note straight from the printer and tuck it into the box.
+The clip runs at 20× speed.
+
+<p align="center">
+  <img src="plugins/robotics_planning_and_control/assets/soap_store_real.gif" alt="Two YAM Pro arms pack mint and citrus soap and add a note from the printer, shown at 20× speed" width="640" />
+</p>
+
+> In MuJoCo, have two YAM Pro arms pack a box with one bar of soap each. Can
+> they pick up both bars at once without bumping into each other?
+
+In the [cookie sorter demo](plugins/robotics_planning_and_control/README.md#cookie-factory),
+the same controller guides the arm as it picks cookies off a moving conveyor
+in MuJoCo and on real hardware.
+
+### [Human-Robot Interaction](plugins/human_robot_interaction/README.md#human-video-to-simulation-nao): Teach Nao to shrug
+
+In MuJoCo, Nao copies four gestures from short video clips. Gemini compares
+Nao's movements with each reference so the agent can refine the poses and
+timing.
+
+| Reference clips | Nao in MuJoCo |
+| :---: | :---: |
+| <img src="plugins/human_robot_interaction/assets/nao_human.gif" alt="People shrug, open their arms, wave, and raise both hands" width="420" /> | <img src="plugins/human_robot_interaction/assets/nao_sim.gif" alt="Four simulated Nao robots perform the corresponding gestures" width="420" /> |
+
+To try it, provide a MuJoCo model of Nao and use one of the
+[six sample clips](plugins/human_robot_interaction/skills/gesture-refinement/README.md#sample-reference-videos).
+Set `GEMINI_API_KEY` in your environment for the video comparison and other
+skills that call the Gemini API.
+
+> Make Nao shrug like the person in `shrug.mp4`. In MuJoCo, show me Nao's
+> first and final attempts next to the reference. What changed?
+
+A visual match doesn't check balance or motor torque. Validate the motion on
+your robot's control system before trying it on hardware.
+
+[Watch four tabletop Tinybots perform “Jingle Bells” together.](plugins/human_robot_interaction/README.md#bridging-large-embodiment-gaps-with-video-generated-references-tinybot)
 
 ## Installation
 
-### Using with [Google Antigravity](https://antigravity.google/)
-
-1.  Download and install the latest version of Google Antigravity from
-    [antigravity.google](https://antigravity.google/).
-2.  Install all five plugins directly from GitHub, install an individual
-    domain plugin by subdirectory URL, or install from the Google Antigravity
-    Marketplace:
-
-    ```bash
-    # Install all robotics plugins
-    agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin
-
-    # Or install a single domain plugin (for example, Robotics Simulation (MuJoCo))
-    agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin/tree/main/plugins/robotics_simulation
-    ```
-
-    Or clone and copy the plugins manually and restart Google Antigravity:
-
-    ```bash
-    git clone https://github.com/google-deepmind/robotics-antigravity-plugin.git
-    mkdir -p ~/.gemini/config/plugins
-    cp -r robotics-antigravity-plugin/plugins/* ~/.gemini/config/plugins/
-    ```
-
-### Installing skills via `npx`
-
-You can also install individual skills via [`npx`](https://docs.npmjs.com/cli/commands/npx):
+To install just **Robotics Overview** with the [Google Antigravity](https://antigravity.google/) CLI, run:
 
 ```bash
-npx skills add google-deepmind/robotics-antigravity-plugin
+agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin/tree/main/plugins/robotics_overview
 ```
 
-### MuJoCo skills
+Or install all five plugins:
 
-If you install the **Robotics Simulation (MuJoCo)** (`robotics-simulation`)
-plugin from the Google Antigravity Marketplace, the seven
-[MuJoCo](https://mujoco.org) API skills (`mujoco-python`,
-`mujoco-spec-editing`, `mujoco-rendering`, `mujoco-accelerated`,
-`mujoco-parity`, `mujoco-studio`, and `mujoco-gui`) are already bundled in its
-Marketplace package.
+```bash
+agy plugin install https://github.com/google-deepmind/robotics-antigravity-plugin
+```
 
-If you install from this GitHub repository (which does not duplicate those
-upstream skills), install the MuJoCo skills from the canonical
-[MuJoCo repository](https://github.com/google-deepmind/mujoco/tree/main/doc/skills):
+**Using MuJoCo?** The live MuJoCo Studio viewer requires Python 3.11+ and
+`mujoco>=4.0.1`. The Marketplace version of Robotics Simulation includes the
+[MuJoCo API skills](https://github.com/google-deepmind/mujoco/tree/main/doc/skills).
+For a GitHub install, add them separately with
+[npx](https://docs.npmjs.com/cli/commands/npx/):
 
 ```bash
 npx skills add google-deepmind/mujoco
 ```
 
-The same skills also ship inside the `mujoco` Python package at
-`pathlib.Path(mujoco.__file__).parent / 'doc' / 'skills'`.
+<details>
+<summary>Manual installation or individual skills</summary>
 
-For skills that call Gemini perception models, set `GEMINI_API_KEY` in your
-environment before running.
+To install the plugins manually on macOS or Linux, run these commands and
+restart Antigravity:
 
-## Share your examples
-
-Built a cool robot or MuJoCo simulation workflow? Post a link to your example
-repository, demo video, or prompt in
-[GitHub Discussions](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions)
-or join the community on [Discord](https://discord.gg/kScuEFk44z).
-
-## Repository layout
-
-```text
-robotics-antigravity-plugin/
-├── plugins.json                         # Top-level plugin discovery manifest
-└── plugins/
-    ├── robotics_overview/               # Suite directory, plugin routing, and demo sharing (share-example)
-    ├── robotics_simulation/             # MuJoCo simulation, Playground RL, asset authoring/auditing, SysID, and MuJoCo Studio sidecar
-    ├── robotics_planning_and_control/   # Real-robot bring-up, calibration, 3D perception, motion planning, visual servoing, pick-and-place, and safety rules
-    ├── robotics_hardware_design/        # Printable CAD-to-MuJoCo conversion and hardware-skill co-design
-    └── human_robot_interaction/         # Expressive robot gestures and video-guided gesture imitation
+```bash
+git clone https://github.com/google-deepmind/robotics-antigravity-plugin.git
+mkdir -p ~/.gemini/config/plugins
+for plugin in robotics-antigravity-plugin/plugins/*/; do
+  cp -R "${plugin%/}" ~/.gemini/config/plugins/
+done
 ```
 
-See each plugin's README for full details:
+If you only want individual skills rather than the full plugins, use:
 
-*   [Robotics Overview](plugins/robotics_overview/README.md) (`robotics-overview`)
-*   [Robotics Simulation (MuJoCo)](plugins/robotics_simulation/README.md) (`robotics-simulation`)
-*   [Robotics Planning & Control](plugins/robotics_planning_and_control/README.md) (`robotics-planning-and-control`)
-*   [Robotics Hardware Design](plugins/robotics_hardware_design/README.md) (`robotics-hardware-design`)
-*   [Human-Robot Interaction](plugins/human_robot_interaction/README.md) (`human-robot-interaction`)
+```bash
+npx skills add google-deepmind/robotics-antigravity-plugin
+```
 
-## Safety on real robots
+Installing individual skills does not install the plugins' rules or the
+MuJoCo Studio side panel.
 
-> [!WARNING]
-> A moving robot can injure people and damage equipment. Stay next to the
-> robot, keep the workspace clear, and keep a way to cut power within reach.
-> You are responsible for the safe operation of your robot.
+</details>
+
+## Share your work
+
+With **Robotics Overview** installed, ask:
+
+> Package my robotics demo for GitHub Discussions.
+
+Review the video, files, and transcript before posting in
+[Show and tell](https://github.com/google-deepmind/robotics-antigravity-plugin/discussions/categories/show-and-tell),
+or join the community on [Discord](https://discord.gg/kScuEFk44z).
 
 ## Contributing and security
 
-*   **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for our
-    contribution policy, or
-    [open an issue](https://github.com/google-deepmind/robotics-antigravity-plugin/issues)
-    for bug reports and feature requests.
-*   **Security**: Eligibility for the
-    [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security)
-    is determined by the
-    [Google Open Source Software Vulnerability Reward Program Rules](https://bughunters.google.com/about/rules/open-source/google-open-source-software-vulnerability-reward-program-rules).
+[Open an issue](https://github.com/google-deepmind/robotics-antigravity-plugin/issues)
+to report a bug or request a feature. We don't currently accept external pull
+requests. See the [contribution policy](CONTRIBUTING.md) for details.
 
-## Learn more
-
-You can find more about Gemini Robotics, including demos, at
-[deepmind.google/models/gemini-robotics](https://deepmind.google/models/gemini-robotics/).
+Eligibility for the
+[Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security)
+is determined by the
+[program rules](https://bughunters.google.com/about/rules/open-source/google-open-source-software-vulnerability-reward-program-rules).
 
 ## License
 
-Copyright 2026 Google LLC. Licensed under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Some skills
-download third-party software and robot models, or call third-party services
-such as the Gemini API, at run time. These are licensed by their owners under
+Copyright 2026 Google LLC. Licensed under the [Apache License 2.0](LICENSE).
+Some skills download third-party software and robot models, or call services
+such as the Gemini API at run time. These are licensed by their owners under
 their own terms.
