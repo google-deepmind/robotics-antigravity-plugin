@@ -77,6 +77,11 @@ class PSpec:
   fault_trigger: str = ""
   fault_delay: int = 0
   fault_restamp: bool = False
+  action_delay: int = 0
+  action_jitter_max: int = 0
+  packet_drop_rate: float = 0.0
+  proprio_drift_rho: float = 0.0
+  proprio_drift_sigma: float = 0.0
 
 
 _MODERATE = dict(

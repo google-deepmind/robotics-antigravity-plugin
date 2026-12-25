@@ -284,7 +284,20 @@ class SensorWrapper(wrapper.DeviceLayerWrapper):
     self._depth = [k for k in imgs if spec[k].dtype != np.uint8]
     self._cam_ts = [f"{k}_timestamp" for k in imgs if f"{k}_timestamp" in spec]
     self._p, self._rng = pspec, rng
+    if not (0.0 <= pspec.proprio_drift_rho < 1.0):
+      raise ValueError(
+          f"proprio_drift_rho must be in [0, 1), got {pspec.proprio_drift_rho}"
+      )
+    if pspec.proprio_drift_sigma < 0.0:
+      raise ValueError(
+          "proprio_drift_sigma must be >= 0, got"
+          f" {pspec.proprio_drift_sigma}"
+      )
+    self._use_drift = (
+        pspec.proprio_drift_rho > 0.0 or pspec.proprio_drift_sigma > 0.0
+    )
     self._bias: dict[str, float] = {}
+    self._drift: dict[str, np.ndarray] = {}
     self._frames: collections.deque[dict[str, np.ndarray]] = collections.deque()
 
   def begin_stepping(self) -> Any:
@@ -292,6 +305,7 @@ class SensorWrapper(wrapper.DeviceLayerWrapper):
         k: float(self._rng.normal(0.0, self._p.proprio_bias))
         for k in self._proprio
     }
+    self._drift = {}
     self._frames = collections.deque(maxlen=self._p.frame_delay + 1)
     return self._corrupt(self._device_layer.begin_stepping())
 
@@ -303,7 +317,17 @@ class SensorWrapper(wrapper.DeviceLayerWrapper):
     for k in self._proprio:
       v = np.asarray(meas[k])
       noise = rng.normal(0.0, p.proprio_noise, v.shape)
-      out[k] = (v + self._bias[k] + noise).astype(v.dtype)
+      if self._use_drift:
+        prev = self._drift.get(k)
+        if prev is None:
+          prev = np.zeros(v.shape, dtype=np.float64)
+        drift = p.proprio_drift_rho * prev + rng.normal(
+            0.0, p.proprio_drift_sigma, v.shape
+        )
+        self._drift[k] = drift
+        out[k] = (v + self._bias[k] + drift + noise).astype(v.dtype)
+      else:
+        out[k] = (v + self._bias[k] + noise).astype(v.dtype)
     frame = {k: np.array(meas[k]) for k in self._cam_ts}
     for k in self._rgb:
       img = _shift_hue(meas[k], p)
@@ -318,6 +342,87 @@ class SensorWrapper(wrapper.DeviceLayerWrapper):
     self._frames.append(frame)
     out.update(self._frames[0])
     return out
+
+
+class ActionLinkWrapper(wrapper.DeviceLayerWrapper):
+  """Deterministic FIFO action delay, jitter, and zero-order-hold packet drops.
+
+  Models bus/network actuation lag independent of host wall-clock speed. Draws
+  a fixed pair of random values per tick when active (and none when all fields
+  are at their zero defaults) so replays are strictly reproducible.
+  """
+
+  def __init__(
+      self,
+      device_layer: Any,
+      pspec: perturb.PSpec,
+      rng: np.random.Generator,
+      *,
+      command_to_joint: Sequence[tuple[str, str]] = DEFAULT_CMD_TO_JOINT,
+  ):
+    super().__init__(device_layer)
+    if pspec.action_delay < 0:
+      raise ValueError(f"action_delay must be >= 0, got {pspec.action_delay}")
+    if pspec.action_jitter_max < 0:
+      raise ValueError(
+          f"action_jitter_max must be >= 0, got {pspec.action_jitter_max}"
+      )
+    if not (0.0 <= pspec.packet_drop_rate <= 1.0):
+      raise ValueError(
+          f"packet_drop_rate must be in [0, 1], got {pspec.packet_drop_rate}"
+      )
+    self._p, self._rng = pspec, rng
+    self._pairs = tuple(command_to_joint)
+    self._cspec = dict(device_layer.commands_spec())
+    self._active = (
+        pspec.action_delay > 0
+        or pspec.action_jitter_max > 0
+        or pspec.packet_drop_rate > 0.0
+    )
+    self._tick = 0
+    self._held: dict[str, np.ndarray] = {}
+    self._queue: list[tuple[int, int, dict[str, np.ndarray]]] = []
+    self._seq = 0
+    self.dropped_ticks = 0
+
+  def begin_stepping(self) -> Any:
+    meas = self._device_layer.begin_stepping()
+    self._tick = 0
+    self._seq = 0
+    self._queue = []
+    self.dropped_ticks = 0
+    self._held = {}
+    for k, s in self._cspec.items():
+      j = command_to_joint_key(k, self._pairs)
+      if j is not None and j in meas:
+        self._held[k] = np.array(meas[j], dtype=s.dtype, copy=True)
+    return meas
+
+  def step(self, commands: Mapping[str, Any]) -> Any:
+    if not self._active:
+      return self._device_layer.step(commands)
+    p = self._p
+    self._tick += 1
+    cmd = {k: np.array(v, copy=True) for k, v in commands.items()}
+    # Fixed per-tick RNG draw count for strict CRN replay determinism.
+    drop_u = float(self._rng.random())
+    extra_delay = int(self._rng.integers(0, p.action_jitter_max + 1))
+    if drop_u < p.packet_drop_rate:
+      self.dropped_ticks += 1
+      if not self._held:
+        self._held = cmd
+    else:
+      deliver_at = self._tick + p.action_delay + extra_delay
+      self._seq += 1
+      self._queue.append((deliver_at, self._seq, cmd))
+      due = [item for item in self._queue if item[0] <= self._tick]
+      if due:
+        due.sort(key=lambda item: (item[0], item[1]))
+        self._held = due[-1][2]
+        self._queue = [item for item in self._queue if item[0] > self._tick]
+      elif not self._held:
+        self._held = cmd
+    return self._device_layer.step(self._held)
 
 
 class FaultWrapper(wrapper.DeviceLayerWrapper):
