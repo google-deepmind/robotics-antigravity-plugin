@@ -185,6 +185,28 @@ def wrap_episode_layer(
   top: Any = wrappers.CommandLimitWrapper(
       base_dl, s.max_command_step_frac, command_to_joint=s.command_to_joint
   )
+  if sim and (
+      pspec.action_delay > 0
+      or pspec.action_jitter_max > 0
+      or pspec.packet_drop_rate > 0.0
+  ):
+    # Use an isolated child generator so enabling action-link perturbations
+    # never shifts SensorWrapper's RNG stream.
+    link_seed = np.random.SeedSequence(
+        [
+            int(pspec.idx),
+            int(pspec.action_delay),
+            int(pspec.action_jitter_max),
+            round(pspec.packet_drop_rate * 1_000_000),
+            *(ord(c) for c in pspec.tier),
+        ]
+    )
+    top = wrappers.ActionLinkWrapper(
+        top,
+        pspec,
+        np.random.default_rng(link_seed),
+        command_to_joint=s.command_to_joint,
+    )
   top = wrappers.CameraTimestampWrapper(top, task.control_dt_s, sim=sim)
   fault = None
   if sim:
