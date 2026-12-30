@@ -630,11 +630,14 @@ def color_mask(colors: np.ndarray, kind: str) -> np.ndarray:
   if norm == "red":
     return (r - b > 32.0) & (r - g > 26.0) & (g < 0.70 * r)
   if norm == "orange":
+    # Relax the (r-g)/(g-b) hue floor from 0.42 (~42.3 deg) to 0.24 (~48.4 deg)
+    # so red-clipped orange highlights (e.g. (255, 226, 118), ~47.3 deg) pass
+    # while yellows (>= ~50 deg) remain rejected.
     return (
         (r - b > 32.0)
         & (r - g > 26.0)
         & (b < 0.58 * r)
-        & ((r - g) > 0.42 * np.maximum(0.0, g - b))
+        & ((r - g) > 0.24 * np.maximum(0.0, g - b))
     )
   if norm == "green":
     return (g - np.maximum(r, b)) > 14.0
